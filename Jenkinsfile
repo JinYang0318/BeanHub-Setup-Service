@@ -28,7 +28,7 @@ pipeline {
 
      stage('Build & Deploy Docker Service') {
             steps {
-                dir('BeanHub-Docker') {
+                dir('C:\\Users\\JY\\Desktop\\BeanHub\\BeanHub-Docker') {
                     echo "Rebuilding Docker image and deploying ${SERVICE_NAME}"
                     bat "docker-compose build %SERVICE_NAME%"
                     bat "docker-compose up -d --no-deps %SERVICE_NAME%"
