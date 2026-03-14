@@ -20,34 +20,22 @@ pipeline {
             }
         }
 
-        stage('Build with Maven') {
-            steps {
-                bat 'mvn clean package -DskipTests'
-            }
+    stage('Build with Maven') {
+        steps {
+            bat 'mvn clean package -DskipTests'
         }
+    }
 
-      stage('Build Docker Image') {
-          steps {
-              dir('C:\\Users\\JY\\Desktop\\BeanHub\\BeanHub-Docker') {
-                  echo "Building Docker image using docker-compose"
-                  bat 'docker-compose build setup-service'
-              }
-          }
-      }
-
-        stage('Deploy with Docker Compose') {
+     stage('Build & Deploy Docker Service') {
             steps {
-                script {
-                    // Go to Docker Compose folder, rebuild service, and start container
-                    bat """
-                    cd BeanHub-Docker
-                    docker-compose down
-                    docker-compose build %SERVICE_NAME%
-                    docker-compose up -d %SERVICE_NAME%
-                    """
+                dir('BeanHub-Docker') {
+                    echo "Rebuilding Docker image and deploying ${SERVICE_NAME}"
+                    bat "docker-compose build %SERVICE_NAME%"
+                    bat "docker-compose up -d --no-deps %SERVICE_NAME%"
                 }
             }
-        }
+      }
+
     }
 
     post {
