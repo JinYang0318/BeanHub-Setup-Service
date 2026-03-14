@@ -2,61 +2,61 @@ pipeline {
     agent any
 
     environment {
-        SERVICE_NAME = "setup-service"
-        IMAGE_NAME = "setup-service"
-        IMAGE_TAG = "${env.BUILD_NUMBER}"  // unique Docker tag per Jenkins build
+        SERVICE_NAME = "${params.SERVICE_NAME ?: 'setup-service'}"
+        IMAGE_NAME   = "${params.SERVICE_NAME ?: 'setup-service'}"
+        IMAGE_TAG    = "${params.IMAGE_TAG ?: env.BUILD_NUMBER}"  // default: Jenkins build number
+    }
+
+
+    parameters {
+        string(name: 'SERVICE_NAME', defaultValue: 'setup-service', description: 'Service name in Docker Compose')
+        string(name: 'IMAGE_TAG', defaultValue: '', description: 'Docker image tag (default: BUILD_NUMBER)')
     }
 
     stages {
-        // 1️⃣ Checkout the code
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/JinYang0318/BeanHub-Setup-Service.git'
+                git branch: 'main', url: 'https://github.com/JinYang0318/BeanHub-Setup-Service.git', credentialsId: 'github-pat'
             }
         }
 
-        // 2️⃣ Build the Spring Boot project with Maven
         stage('Build with Maven') {
             steps {
-                script {
-                    dir('setup-service') {
-                        bat 'mvn clean package -DskipTests'
-                    }
+                dir('setup-service') {
+                    bat 'mvnw.cmd clean package -DskipTests'
                 }
             }
         }
 
-        // 3️⃣ Build Docker image
         stage('Build Docker Image') {
             steps {
                 script {
-                    // Tag image with both Jenkins build number and 'latest'
+                    // Build image with unique tag and also tag as 'latest'
                     bat "docker build -t %IMAGE_NAME%:%IMAGE_TAG% -t %IMAGE_NAME%:latest .\\setup-service"
                 }
             }
         }
-
-        // 4️⃣ Deploy with Docker Compose
         stage('Deploy with Docker Compose') {
             steps {
                 script {
+                    // Go to Docker Compose folder, rebuild service, and start container
                     bat """
-                        cd BeanHub-Docker
-                        docker-compose build %SERVICE_NAME%
-                        docker-compose up -d %SERVICE_NAME%
+                    cd BeanHub-Docker
+                    docker-compose down
+                    docker-compose build %SERVICE_NAME%
+                    docker-compose up -d %SERVICE_NAME%
                     """
                 }
             }
         }
     }
 
-    // 5️⃣ Post actions
     post {
         success {
-            echo "setup-service built with Maven and deployed successfully via BeanHub-Docker Compose!"
+            echo "${SERVICE_NAME} built and deployed successfully via Docker Compose!"
         }
         failure {
-            echo "Pipeline failed. Check Jenkins logs."
+            echo "Pipeline failed. Check Jenkins console output for errors."
         }
     }
 }
