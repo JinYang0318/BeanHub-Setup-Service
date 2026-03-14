@@ -20,13 +20,13 @@ pipeline {
             }
         }
 
-        stage('Build with Maven') {
-            steps {
-                dir('setup-service') {
-                    bat 'mvn clean package -DskipTests'
-                }
-            }
-        }
+       stage('Debug') {
+           steps {
+               dir('setup-service') {
+                   bat 'dir' 
+               }
+           }
+       }
 
         stage('Build Docker Image') {
             steps {
