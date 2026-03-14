@@ -20,13 +20,21 @@ pipeline {
             }
         }
 
-       stage('Debug') {
-           steps {
-               dir('setup-service') {
-                   bat 'dir' 
-               }
-           }
-       }
+        stage('Debug Workspace') {
+            steps {
+                echo "Listing workspace contents"
+                bat 'dir'
+                bat 'dir setup-service'
+            }
+        }
+
+        stage('Build with Maven') {
+            steps {
+                dir('setup-service') {      // Go to folder containing pom.xml
+                    bat 'mvn clean package -DskipTests'
+                }
+            }
+        }
 
         stage('Build Docker Image') {
             steps {
