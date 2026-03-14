@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: beanhub-postgres
+    environment:
+      POSTGRES_DB: beanhub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - beanhub-network
+
+  setup-service:
+    build: setup-service
+    container_name: setup-service
+    image: setup-service:latest
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/beanhub
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: secret
+    ports:
+      - "2000:2000"
+    networks:
+      - beanhub-network
+
+volumes:
+  postgres-data:
+
+networks:
+  beanhub-network:
