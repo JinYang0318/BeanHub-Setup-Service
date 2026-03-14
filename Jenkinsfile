@@ -20,19 +20,10 @@ pipeline {
             }
         }
 
-        stage('Debug Workspace') {
-            steps {
-                echo "Listing workspace contents"
-                bat 'dir'
-                bat 'dir setup-service'
-            }
-        }
-
         stage('Build with Maven') {
             steps {
-                dir('setup-service') {      // Go to folder containing pom.xml
-                    bat 'mvn clean package -DskipTests'
-                }
+                // Run Maven from workspace root where pom.xml exists
+                bat 'mvn clean package -DskipTests'
             }
         }
 
