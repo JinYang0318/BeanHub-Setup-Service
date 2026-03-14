@@ -29,12 +29,10 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    // Build image with unique tag and also tag as 'latest'
-                    bat "docker build -t %IMAGE_NAME%:%IMAGE_TAG% -t %IMAGE_NAME%:latest .\\setup-service"
-                }
+                bat "cd BeanHub-Docker && docker build -t %IMAGE_NAME%:%IMAGE_TAG% -t %IMAGE_NAME%:latest .\\setup-service"
             }
         }
+
         stage('Deploy with Docker Compose') {
             steps {
                 script {
