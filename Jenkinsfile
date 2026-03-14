@@ -23,7 +23,7 @@ pipeline {
         stage('Build with Maven') {
             steps {
                 dir('setup-service') {
-                    bat 'mvnw.cmd clean package -DskipTests'
+                    bat 'mvn clean package -DskipTests'
                 }
             }
         }
