@@ -22,16 +22,18 @@ pipeline {
 
         stage('Build with Maven') {
             steps {
-                // Run Maven from workspace root where pom.xml exists
                 bat 'mvn clean package -DskipTests'
             }
         }
 
-        stage('Build Docker Image') {
-            steps {
-                bat "cd BeanHub-Docker && docker build -t %IMAGE_NAME%:%IMAGE_TAG% -t %IMAGE_NAME%:latest .\\setup-service"
-            }
-        }
+      stage('Build Docker Image') {
+          steps {
+              dir('C:\\Users\\JY\\Desktop\\BeanHub\\BeanHub-Docker') {
+                  echo "Building Docker image using docker-compose"
+                  bat 'docker-compose build setup-service'
+              }
+          }
+      }
 
         stage('Deploy with Docker Compose') {
             steps {
