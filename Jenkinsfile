@@ -16,7 +16,7 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/JinYang0318/BeanHub-Setup-Service.git', credentialsId: 'github-pat'
+                git branch: 'master', url: 'https://github.com/JinYang0318/BeanHub-Setup-Service.git', credentialsId: 'github-pat'
             }
         }
 
