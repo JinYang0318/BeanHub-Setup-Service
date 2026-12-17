@@ -2,50 +2,62 @@ pipeline {
     agent any
 
     environment {
-        SERVICE_NAME = "${params.SERVICE_NAME ?: 'setup-service'}"
-        IMAGE_NAME   = "${params.SERVICE_NAME ?: 'setup-service'}"
-        IMAGE_TAG    = "${params.IMAGE_TAG ?: env.BUILD_NUMBER}"  // default: Jenkins build number
-    }
-
-    parameters {
-        string(name: 'SERVICE_NAME', defaultValue: 'setup-service', description: 'Service name in Docker Compose')
-        string(name: 'IMAGE_TAG', defaultValue: '', description: 'Docker image tag (default: BUILD_NUMBER)')
+        IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Checkout') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/JinYang0318/BeanHub-Setup-Service.git',
-                    credentialsId: 'github-pat'
+                echo "Building branch: ${env.BRANCH_NAME}"
+                checkout scm
             }
         }
 
-        stage('Build with Maven') {
+        stage('Maven Build') {
             steps {
-                bat 'mvn clean package -DskipTests'
+                sh 'mvn clean package -DskipTests'
             }
         }
 
-        stage('Build & Deploy Docker Service') {
+        stage('Unit Test') {
             steps {
-                dir('C:\\Users\\JY\\Desktop\\BeanHub\\BeanHub-Docker') {
-                    echo "Rebuilding Docker image and deploying ${SERVICE_NAME}"
-                    bat "docker-compose build %SERVICE_NAME%"
-                    bat "docker-compose up -d --no-deps %SERVICE_NAME%"
-                }
+                sh 'mvn test'
             }
         }
 
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker compose build setup-service
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+
+            steps {
+                sh '''
+                    docker compose up -d
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo "${SERVICE_NAME} built and deployed successfully via Docker Compose!"
+            echo 'Pipeline completed successfully!'
         }
+
         failure {
-            echo "Pipeline failed. Check Jenkins console output for errors."
+            echo 'Pipeline failed!'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
