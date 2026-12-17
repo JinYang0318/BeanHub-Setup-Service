@@ -16,33 +16,29 @@ pipeline {
 
         stage('Maven Build') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                bat 'mvn clean package -DskipTests'
             }
         }
 
         stage('Unit Test') {
             steps {
-                sh 'mvn test'
+                bat 'mvn test'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh '''
-                    docker compose build setup-service
-                '''
+                bat 'docker compose build setup-service'
             }
         }
 
         stage('Deploy') {
             when {
-                branch 'main'
+                branch 'master'
             }
 
             steps {
-                sh '''
-                    docker compose up -d
-                '''
+                bat 'docker compose up -d'
             }
         }
     }
