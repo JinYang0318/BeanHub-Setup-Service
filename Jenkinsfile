@@ -40,23 +40,25 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
-            steps {
-                dir('C:\\Users\\User\\Documents\\BeanHub\\BeanHub-Docker') {
-                    bat 'docker compose build setup-service'
-                }
-            }
-        }
+      stage('Build Docker Image') {
+          steps {
+              dir('C:\\Users\\User\\Documents\\BeanHub\\BeanHub-Docker') {
+                  bat 'docker compose build setup-service'
+              }
+          }
+      }
 
-        stage('Deploy') {
-            when {
-                branch 'master'
-            }
+      stage('Deploy') {
+          when {
+              branch 'master'
+          }
 
-            steps {
-                bat 'docker compose up -d'
-            }
-        }
+          steps {
+              dir('C:\\Users\\User\\Documents\\BeanHub\\BeanHub-Docker') {
+                  bat 'docker compose up -d'
+              }
+          }
+      }
     }
 
     post {
