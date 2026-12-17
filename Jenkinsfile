@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -11,6 +12,19 @@ pipeline {
             steps {
                 echo "Building branch: ${env.BRANCH_NAME}"
                 checkout scm
+            }
+        }
+
+        stage('Check Environment') {
+            steps {
+                echo 'Checking Java version...'
+                bat 'java -version'
+
+                echo 'Checking Maven version...'
+                bat 'mvn --version'
+
+                echo 'Checking Docker version...'
+                bat 'docker --version'
             }
         }
 
