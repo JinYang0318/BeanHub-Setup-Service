@@ -6,7 +6,7 @@ spring:
     name: setup-svc
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/beanhub
+    url: jdbc:postgresql://localhost:5433/beanhub
     username: postgres
     password: secret
     driver-class-name: org.postgresql.Driver
