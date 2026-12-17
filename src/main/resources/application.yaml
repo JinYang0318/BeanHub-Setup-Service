@@ -23,6 +23,4 @@ spring:
         format_sql: true
 
   jackson:
-    deserialization:
-      adjust-dates-to-context-time-zone: true
     time-zone: Asia/Kuala_Lumpur
