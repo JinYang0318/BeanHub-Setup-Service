@@ -42,7 +42,9 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker compose build setup-service'
+                dir('C:\\Users\\User\\Documents\\BeanHub\\BeanHub-Docker') {
+                    bat 'docker compose build setup-service'
+                }
             }
         }
 
