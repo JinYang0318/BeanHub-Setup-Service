@@ -20,4 +20,6 @@ public class ProductCategoryController {
     public ResponseEntity<ProductCategoryResponse> findProductCategoryById(@PathVariable Long productCategoryId) {
         return ResponseEntity.ok().body(productCategoryService.findProductCategoryByProductCategoryId(productCategoryId));
     }
+
+    private String test = null;
 }
