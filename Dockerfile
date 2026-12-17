@@ -1,14 +1,14 @@
-# Use official OpenJDK 17 runtime
-FROM eclipse-temurin:21-jdk
+# Use Java 21 runtime
+FROM eclipse-temurin:21-jre
 
 # Set working directory
 WORKDIR /app
 
-# Copy the Spring Boot jar into the container
+# Copy Spring Boot JAR
 COPY target/setup-service-0.0.1-SNAPSHOT.jar app.jar
 
-# Expose the port the service runs on
+# Expose application port
 EXPOSE 2000
 
-# Run the Spring Boot application
-ENTRYPOINT ["java","-jar","app.jar"]
+# Start Spring Boot application
+ENTRYPOINT ["java", "-jar", "app.jar"]
